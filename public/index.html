@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>TechSathi — Sahi Device, Sahi Daam</title>
+<meta name="description" content="Find the best mobile phones and laptops in your budget. Compare devices, get AI-powered recommendations, and make smart buying decisions with TechSathi."/>
+<link rel="stylesheet" href="style.css"/>
+<script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">⚡ TechSathi</div>
+  <div class="nav-links">
+    <span class="nav-link active" data-page="home" onclick="navigate('home')">Home</span>
+    <span class="nav-link" data-page="search" onclick="navigate('search','','mobile')">Mobiles</span>
+    <span class="nav-link" data-page="search" onclick="navigate('search','','laptop')">Laptops</span>
+    <span class="nav-link" data-page="budget" onclick="navigate('budget')">Budget Finder</span>
+    <span class="nav-link" data-page="req" onclick="navigate('req')">Smart Match</span>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <button class="lang-toggle" id="langBtn" onclick="toggleLang()">🇮🇳 HI</button>
+    <button class="compare-badge hidden" id="compareBtn" onclick="navigate('compare')">⚖️ Compare (<span id="compareCnt">0</span>)</button>
+  </div>
+</nav>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-badge">🚀 India's Smartest Device Guide</div>
+    <h1>Find Your <span>Perfect Device</span><br/>At The Right Price</h1>
+    <p id="hero-sub">Search any phone or laptop — get full specs, AI advice, and side-by-side comparisons. No more confusion!</p>
+    <div class="search-wrap">
+      <input class="search-box" id="heroSearch" type="text" placeholder="Search iPhone, Laptop, Samsung, Dell..." autocomplete="off"/>
+      <button class="search-btn" onclick="doHeroSearch()"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/></svg></button>
+      <div class="suggestions-drop hidden" id="heroSugDrop">
+        <div class="sug-header">
+          <span style="font-size:12px;color:var(--text2);font-weight:600;margin-right:4px">Sort:</span>
+          <button class="sug-sort-btn active" id="sortAZ" onclick="setSugSort('az')">A-Z</button>
+          <button class="sug-sort-btn" id="sortNew" onclick="setSugSort('new')">Newest</button>
+          <button class="sug-sort-btn" id="sortOld" onclick="setSugSort('old')">Oldest</button>
+        </div>
+        <div id="sugList"></div>
+      </div>
+    </div>
+    <div class="cat-chips">
+      <div class="cat-chip" onclick="navigate('search','','mobile')">📱 <span>Mobiles</span></div>
+      <div class="cat-chip" onclick="navigate('search','','laptop')">💻 <span>Laptops</span></div>
+      <div class="cat-chip" onclick="navigate('budget')">💰 <span>Budget Finder</span></div>
+      <div class="cat-chip" onclick="navigate('req')">🎯 <span>Smart Match</span></div>
+    </div>
+  </div>
+  <div class="trending-strip">
+    <div class="trending-track" id="trendingTrack"></div>
+  </div>
+  <div class="section">
+    <div class="section-title">🔥 Top Picks This Month</div>
+    <div class="section-sub" id="topPicksSub">Best value devices across all budgets</div>
+    <div class="cards-grid" id="topPicksGrid"></div>
+  </div>
+</div>
+
+<!-- SEARCH RESULTS PAGE -->
+<div class="page hidden" id="page-search">
+  <!-- Mobile filter overlay -->
+  <div class="filter-panel-mobile-overlay" id="filterOverlay" onclick="closeFilter()"></div>
+  <div class="search-page-layout">
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-title">
+        <span>Filters</span>
+        <span class="filter-clear" onclick="clearFilters()">Clear All</span>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Category</label>
+        <div class="check-list">
+          <label class="check-item"><input type="radio" name="catFilter" value="all" checked onchange="applyFilters()"> All</label>
+          <label class="check-item"><input type="radio" name="catFilter" value="mobile" onchange="applyFilters()"> 📱 Mobiles</label>
+          <label class="check-item"><input type="radio" name="catFilter" value="laptop" onchange="applyFilters()"> 💻 Laptops</label>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Max Price: <span class="price-display" id="priceDisplay">₹2,00,000</span></label>
+        <input class="price-range" type="range" id="priceRange" min="5000" max="200000" step="1000" value="200000" oninput="updatePriceDisplay();applyFilters()"/>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Brand</label>
+        <div class="check-list" id="brandList"></div>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Sort By</label>
+        <select class="sort-select" id="sortBy" onchange="applyFilters()">
+          <option value="relevance">Relevance</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="newest">Newest First</option>
+          <option value="value">Best Value</option>
+        </select>
+      </div>
+    </div>
+    <div class="results-area">
+      <div style="margin-bottom:16px;display:flex;gap:12px;align-items:center">
+        <button class="filter-toggle-btn" id="filterToggleBtn" onclick="openFilter()">⚙️ Filters</button>
+        <div class="search-wrap" style="max-width:100%;margin-bottom:0;flex:1">
+          <input class="search-box" id="searchInput" type="text" placeholder="Search devices..." oninput="applyFilters()" style="border-radius:12px;padding:12px 20px"/>
+        </div>
+      </div>
+      <div class="results-header">
+        <span class="results-count" id="resultsCount">Loading...</span>
+      </div>
+      <div class="cards-grid" id="resultsGrid"></div>
+      <div class="empty-state hidden" id="emptyState">
+        <h3>No devices found</h3>
+        <p>Try adjusting your filters or search term</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DEVICE DETAIL PAGE -->
+<div class="page hidden" id="page-detail">
+  <div class="detail-wrap">
+    <div class="back-btn" onclick="history.back()">← Back to results</div>
+    <div class="detail-top" id="detailTop"></div>
+    <div class="divider"></div>
+    <h2 style="font-size:22px;font-weight:800;margin-bottom:20px">Full Specifications</h2>
+    <table class="specs-table" id="specsTable"></table>
+    <div class="divider"></div>
+    <div class="ai-section" id="aiSection"></div>
+  </div>
+</div>
+
+<!-- COMPARE PAGE -->
+<div class="page hidden" id="page-compare">
+  <div class="compare-wrap">
+    <div class="compare-header">
+      <h1 class="section-title">⚖️ Compare Devices</h1>
+      <p class="section-sub" id="compareSub">Select devices to compare side by side</p>
+    </div>
+    <div class="compare-selector" id="compareSlots"></div>
+    <div id="compareTableWrap" class="hidden">
+      <div class="compare-table-wrap">
+        <table class="compare-table" id="compareTable"></table>
+      </div>
+      <div class="ai-section" id="compareAI" style="max-width:800px;margin:0 auto">
+        <div class="ai-header">
+          <div class="ai-icon">🤖</div>
+          <div><div class="ai-title">AI Verdict</div><div class="ai-subtitle" id="compareAISub">Which one should you buy?</div></div>
+        </div>
+        <button class="ai-ask-btn" style="margin-bottom:16px" onclick="getCompareVerdict()">🤖 Get AI Recommendation</button>
+        <div class="ai-response" id="compareAIResponse" style="display:none"></div>
+      </div>
+    </div>
+    <div class="empty-state" id="compareEmpty">
+      <div style="font-size:48px;margin-bottom:16px">⚖️</div>
+      <h3>No devices selected</h3>
+      <p>Add devices from search results or device pages to compare them here</p>
+      <button class="btn-detail" style="margin-top:16px;padding:12px 24px" onclick="navigate('search')">Browse Devices</button>
+    </div>
+  </div>
+</div>
+
+<!-- BUDGET PAGE -->
+<div class="page hidden" id="page-budget">
+  <div class="budget-wrap">
+    <h1 class="section-title">💰 Budget Finder</h1>
+    <p class="section-sub" id="budgetSub">Enter your budget and find the best devices</p>
+    <div class="budget-input-box">
+      <p style="color:var(--text2);font-size:15px;margin-bottom:4px">Enter your budget</p>
+      <div class="budget-field-wrap">
+        <span class="budget-prefix">₹</span>
+        <input class="budget-field" type="number" id="budgetInput" placeholder="20000" min="1000" max="300000"/>
+        <button class="budget-go" onclick="findBudget()">Find →</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:16px">
+        <button class="sug-sort-btn" onclick="setBudget(10000)">₹10K</button>
+        <button class="sug-sort-btn" onclick="setBudget(15000)">₹15K</button>
+        <button class="sug-sort-btn" onclick="setBudget(25000)">₹25K</button>
+        <button class="sug-sort-btn" onclick="setBudget(40000)">₹40K</button>
+        <button class="sug-sort-btn" onclick="setBudget(70000)">₹70K</button>
+        <button class="sug-sort-btn" onclick="setBudget(100000)">₹1L</button>
+      </div>
+    </div>
+    <div id="budgetResults" class="hidden">
+      <div class="budget-tabs">
+        <button class="budget-tab active" id="btMobile" onclick="switchBudgetTab('mobile')">📱 Best Mobiles</button>
+        <button class="budget-tab" id="btLaptop" onclick="switchBudgetTab('laptop')">💻 Best Laptops</button>
+      </div>
+      <div class="ai-section" id="budgetAI" style="margin-bottom:24px;text-align:left">
+        <div class="ai-header">
+          <div class="ai-icon">🤖</div>
+          <div><div class="ai-title">AI Pick</div><div class="ai-subtitle" id="budgetAISub">Best buy recommendation</div></div>
+        </div>
+        <div class="ai-response" id="budgetAIResponse">Click "Get AI Recommendation" to see AI's pick</div>
+        <button class="ai-ask-btn" style="margin-top:12px" onclick="getBudgetAI()">🤖 Get AI Recommendation</button>
+      </div>
+      <div class="cards-grid" id="budgetGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- REQUIREMENTS / SMART MATCH PAGE -->
+<div class="page hidden" id="page-req">
+  <div class="req-wrap">
+    <h1 class="req-title">🎯 Smart Match</h1>
+    <p class="req-sub" id="reqSub">Tell us what you need — we'll find your perfect device</p>
+    <div class="usecase-grid" id="usecaseGrid"></div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px">
+      <h3 style="font-size:16px;font-weight:700;margin-bottom:20px">Priority Settings</h3>
+      <div class="slider-group">
+        <div class="slider-label"><span>⚡ Performance</span><span class="slider-val" id="perfVal">5</span></div>
+        <input class="req-slider" type="range" id="perfSlider" min="1" max="10" value="5"/>
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>🎥 Camera</span><span class="slider-val" id="camVal">5</span></div>
+        <input class="req-slider" type="range" id="camSlider" min="1" max="10" value="5"/>
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>🔋 Battery</span><span class="slider-val" id="batVal">5</span></div>
+        <input class="req-slider" type="range" id="batSlider" min="1" max="10" value="5"/>
+      </div>
+      <div class="slider-group">
+        <div class="slider-label"><span>🖥 Display</span><span class="slider-val" id="dispVal">5</span></div>
+        <input class="req-slider" type="range" id="dispSlider" min="1" max="10" value="5"/>
+      </div>
+    </div>
+    <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:8px">
+      <div class="req-cat-tabs">
+        <button class="budget-tab active" id="rcMobile" onclick="setReqCat('mobile')">📱 Mobile</button>
+        <button class="budget-tab" id="rcLaptop" onclick="setReqCat('laptop')">💻 Laptop</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;color:var(--text2);font-size:14px">
+        <span>Max Budget (optional):</span>
+        <div class="budget-field-wrap" style="max-width:200px;margin:0">
+          <span class="budget-prefix" style="padding:8px 12px;font-size:15px">₹</span>
+          <input class="budget-field" type="number" id="reqBudget" placeholder="Any" style="padding:8px 12px;font-size:15px"/>
+        </div>
+      </div>
+    </div>
+    <button class="req-find-btn" onclick="findMatch()">🔍 Find My Perfect Device</button>
+    <div id="reqResults" class="hidden" style="margin-top:32px">
+      <div class="section-title" style="margin-bottom:16px" id="reqResultTitle">Top Matches For You</div>
+      <div class="cards-grid" id="reqGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script src="data/mobiles.js"></script>
+<script src="data/laptops.js"></script>
+<script src="ai.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
